@@ -1,0 +1,90 @@
+{
+   "type_1": {
+      "picture": {
+         "top": 0,
+         "left": 238,
+         "bottom": 635,
+         "right": 2161
+      },
+      "question": {
+         "top": 635,
+         "left": 378,
+         "bottom": 765,
+         "right": 2161
+      },
+      "option_a": {
+         "top": 765,
+         "left": 238,
+         "bottom": 900,
+         "right": 1199
+      },
+      "option_b": {
+         "top": 765,
+         "left": 1199,
+         "bottom": 900,
+         "right": 2161
+      },
+      "option_c": {
+         "top": 900,
+         "left": 238,
+         "bottom": 1035,
+         "right": 1199
+      },
+      "option_d": {
+         "top": 900,
+         "left": 1199,
+         "bottom": 1035,
+         "right": 2161
+      }
+   },
+   "type_2": {
+      "picture": {
+         "top": 0,
+         "left": 238,
+         "bottom": 635,
+         "right": 2161
+      },
+      "question": {
+         "top": 635,
+         "left": 378,
+         "bottom": 745,
+         "right": 2161
+      },
+      "sub_question_1": {
+         "top": 745,
+         "left": 238,
+         "bottom": 800,
+         "right": 2161
+      },
+      "option_a": {
+         "top": 800,
+         "left": 238,
+         "bottom": 900,
+         "right": 1199
+      },
+      "option_b": {
+         "top": 800,
+         "left": 1199,
+         "bottom": 900,
+         "right": 2161
+      },
+      "sub_question_2": {
+         "top": 900,
+         "left": 238,
+         "bottom": 955,
+         "right": 2161
+      },
+      "option_c": {
+         "top": 955,
+         "left": 238,
+         "bottom": 1079,
+         "right": 1199
+      },
+      "option_d": {
+         "top": 955,
+         "left": 1199,
+         "bottom": 1079,
+         "right": 2161
+      }
+   }
+}
