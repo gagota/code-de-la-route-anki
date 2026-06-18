@@ -20,6 +20,10 @@ torch = {version = "^2.12.0", source = "pytorch_cuda"}
 torchvision = {version = "^0.27.0", source = "pytorch_cuda"}
 easyocr = "^1.7.2"
 pandas = "^3.0.3"
+yt-dlp = "^2026.6.9"
+python-vlc = "^3.0.21203"
+keyboard = "^0.13.5"
+ffmpeg-python = "^0.2.0"
 
 [tool.poetry.group.dev.dependencies]
 ipykernel = "^6.29.5"

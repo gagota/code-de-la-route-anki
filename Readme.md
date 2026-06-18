@@ -12,14 +12,14 @@ On veut avoir dans la carte, l'image, et les questions, réarrangées de façon 
   - [x] ~~Lecture automatique du texte dans une zone~~
   - [x] ~~Associer facilement chaque image à un type d'agencement des éléments~~
   - [x] ~~Créer des cartes anki par batch avec python~~
-- [ ] 2. Implémenter une première version du workflow avec :
-  - [ ] Extraction des illustrations
-  - [ ] Selection assistée du type d'agencement des éléments de l'image
-  - [ ] Extraction du texte (questions et réponses)
-  - [ ] Reconnaissance automatique des bonnes réponses
-  - [ ] Création du csv à importer dans anki
-  - [ ] Enregistrement des illustrations dans le dossier media de anki
+- [x] 2. ~~Implémenter une première version du workflow avec :~~
+  - [x] ~~Extraction des illustrations~~
+  - [x] ~~Selection assistée du type d'agencement des éléments de l'image~~
+  - [x] ~~Extraction du texte (questions et réponses)~~
+  - [x] ~~Reconnaissance automatique des bonnes réponses~~
+  - [x] ~~Création du csv à importer dans anki~~
+  - [x] ~~Enregistrement des illustrations dans le dossier media de anki~~
 - [x] 3. ~~Créer un style agréables visuellement pour les cartes~~
-- [ ] 4. Extraire explications audio des réponses des vidéos
-- [ ] 5. Intégrer toutes les vidéos de la chaine youtube code en poche
+- [x] 4. ~~Extraire explications audio des réponses des vidéos~~
+- [x] 5. ~~Intégrer toutes les vidéos de la chaine youtube code en poche~~
 - [ ] 6. Rendre les cartes interactives ?
