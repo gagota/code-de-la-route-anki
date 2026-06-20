@@ -22,4 +22,7 @@ On veut avoir dans la carte, l'image, et les questions, réarrangées de façon 
 - [x] 3. ~~Créer un style agréables visuellement pour les cartes~~
 - [x] 4. ~~Extraire explications audio des réponses des vidéos~~
 - [x] 5. ~~Intégrer toutes les vidéos de la chaine youtube code en poche~~
-- [ ] 6. Rendre les cartes interactives ?
+- [ ] 6. Nettoyer le code, bien séparer en classes, et supprimer les notebooks
+- [ ] 7. Réécrire tous les textes en anglais
+- [ ] 8. Améliorer la construction des timestamps en mettant toute l'interaction dans tkinter
+- [ ] 9. Rendre les cartes interactives ?
