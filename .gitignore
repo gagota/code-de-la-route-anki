@@ -1,4 +1,6 @@
 .vscode/
 
 assets/*
-backup
+/backup
+
+__pycache__
