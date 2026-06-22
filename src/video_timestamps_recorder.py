@@ -1,12 +1,11 @@
 from pathlib import Path
 import tkinter as tk
-from tkinter import ttk
 from tkinter import messagebox
 import sys
 import vlc
 import pandas as pd
 
-from utils import center_window
+from utils import popup_choice, center_window
 
 
 
@@ -208,12 +207,7 @@ class _TsRecorderWindow(tk.Tk):
                     print(f"{reason}:")
                     print(detail)
 
-                choice = validate_input(
-                    msg="Retry making timestamps ? [Y|n]: ",
-                    valid_choices={"y", "n"}, default="y",
-                    case_sensitive=False
-                )
-                if choice.lower() == "y":
+                if messagebox.askyesno("Question", "Retry making timestamps?"):
                     print("Making timestamps again")
                     self._start_recording_ts()
                     
@@ -288,12 +282,7 @@ class VideoTimestampsRecorder:
 
         output_path = self.timestamps_folder / f"{video_name}.csv"
         if output_path.exists():
-            choice = validate_input(
-                "Timestamps for this video already exist. Do you want to proceed anyway ? [Y|n]: ",
-                valid_choices={"y", "n"}, default="y",
-                case_sensitive=True
-            )
-            if choice == "n":
+            if not messagebox.askyesno("Question", f"Timestamps for {video_path.name} already exist. Do you want to proceed anyway ?"):
                 print(f"Cancelling making timestamps for {video_name}")
                 return
 
@@ -306,15 +295,13 @@ class VideoTimestampsRecorder:
         all_video_paths = [path for path in self.videos_folder.iterdir() if path.suffix == ".mp4"]
 
         # Select videos to create timestamps for
-        choice = validate_input(
-            msg="Create timestamps for all videos (1) or select the videos (2) ? (default 1): ",
-            valid_choices={"1", "2"}, default="1",
-        )
+        options = {"All videos": 0, "Select videos": 1}
+        user_choice = popup_choice("Create timestamps for all videos or select the videos?", options)
 
-        if choice == "1":
+        if user_choice == options["All videos"]:
             print("All videos selected")
             selected_video_paths = all_video_paths.copy()
-        else: #choice == "2"
+        else: #user_choice == options["Select videos"]
             #TODO
             raise NotImplementedError()
         
