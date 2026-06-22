@@ -41,12 +41,11 @@ class _TsRecorderWindow(tk.Tk):
 
     _player: vlc.MediaPlayer|None
     _player_frame: tk.Frame
-    _timestamps_folder: Path
-    
-    _current_ts_output_path: Path|None
-    
+    _ts_output_path: Path
+        
     
     def report_callback_exception(self, exc, val, tb): # pyright: ignore[reportIncompatibleMethodOverride]
+        # Override
         raise val
     
     
@@ -58,7 +57,7 @@ class _TsRecorderWindow(tk.Tk):
         self.destroy()
         
 
-    def _create_window(self):
+    def _create_window(self):        
         self._player_frame = tk.Frame(self, width=640, height=360, bg="black")
         self._player_frame.pack(anchor="n")
 
@@ -77,7 +76,7 @@ class _TsRecorderWindow(tk.Tk):
     def __init__(
         self,
         
-        timestamps_folder: Path,
+        _ts_output_path: Path,
         
         screenName: str | None = None,
         baseName: str | None = None,
@@ -88,10 +87,9 @@ class _TsRecorderWindow(tk.Tk):
     ) -> None:
         super().__init__(screenName, baseName, className, useTk, sync, use)
 
-        self._timestamps_folder = timestamps_folder
+        self._ts_output_path = _ts_output_path
 
         self._player = None
-        self._current_ts_output_path = None
         
         self._create_window()
 
@@ -144,8 +142,8 @@ class _TsRecorderWindow(tk.Tk):
         # TODO: ask user if ok with timestamps
         
         # Save timestamps to csv
-        ts_df_pivoted.to_csv(self._current_ts_output_path)
-        print(f"timestamps saved to {self._current_ts_output_path}")
+        ts_df_pivoted.to_csv(self._ts_output_path)
+        print(f"timestamps saved to {self._ts_output_path}")
         
 
     def _stop_recording_ts(self):
@@ -260,12 +258,8 @@ class _TsRecorderWindow(tk.Tk):
             self._player.set_hwnd(self._player_frame.winfo_id())
         elif sys.platform == "darwin":
             self._player.set_nsobject(self._player_frame.winfo_id())
-        
-        video_name = video_path.stem
-        self._current_ts_output_path = self._timestamps_folder / f"{video_name}.csv"
-        
+                
         self._start_recording_ts()
-
 
 
 
@@ -276,7 +270,7 @@ class VideoTimestampsRecorder:
         self.timestamps_folder = timestamps_folder
 
         
-    def ask_and_record_ts_for_video(self, video_path:Path):
+    def _ask_and_record_ts_for_video(self, video_path:Path):
         video_name = video_path.stem
         print(f"Making timestamps for {repr(video_name)}")
 
@@ -306,4 +300,4 @@ class VideoTimestampsRecorder:
             raise NotImplementedError()
         
         for video_path in selected_video_paths:
-            self.ask_and_record_ts_for_video(video_path)
+            self._ask_and_record_ts_for_video(video_path)
