@@ -1,3 +1,8 @@
+import tkinter as tk
+from tkinter import ttk
+
+
+
 def validate_input(msg: str, valid_choices: set[str], default:str|None = None, case_sensitive:bool = True) -> str:
     if not case_sensitive:
         valid_choices = {value.lower() for value in valid_choices}
@@ -30,3 +35,15 @@ def validate_input(msg: str, valid_choices: set[str], default:str|None = None, c
 
 
     return choice
+
+
+def center_window(window: tk.Tk):
+    window.update_idletasks()
+    width = window.winfo_width()
+    height = window.winfo_height()
+    screen_width = window.winfo_screenwidth()
+    screen_height = window.winfo_screenheight()
+    x = (screen_width - width) // 2
+    y = (screen_height - height) // 2
+    window.geometry(f"+{x}+{y}")
+

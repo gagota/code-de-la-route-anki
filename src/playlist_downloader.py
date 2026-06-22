@@ -9,6 +9,8 @@ class PlaylistDowloader:
         self.playlist_items = playlist_items
     
     def download(self) -> None:
+        #TODO: ask if you want to begin the download
+        
         options = {
             # Video format
             "format": "bestvideo+bestaudio",    #Format de la vidéo et du son téléchargés séparéments

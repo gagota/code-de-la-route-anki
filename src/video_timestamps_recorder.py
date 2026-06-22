@@ -6,9 +6,7 @@ import sys
 import vlc
 import pandas as pd
 
-from utils import validate_input
-
-
+from utils import center_window
 
 
 
@@ -73,6 +71,8 @@ class _TsRecorderWindow(tk.Tk):
                 raise Exception("User closed the tkinter window")
                 
         self.protocol("WM_DELETE_WINDOW", on_closing)
+
+        center_window(self)
 
     
     def __init__(
