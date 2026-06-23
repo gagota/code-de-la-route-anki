@@ -5,32 +5,97 @@ from tkinter import messagebox
 import pandas as pd
 from PIL import Image, ImageTk
 import cv2
-from typing import Generator
+import threading
+import time
 
 from utils import popup_choice, center_window
 
 
 
 
-class ScreenShotIterator:
+
+def _ss_name(video_playlist_nb:int, section_nb:int, ts_type:str):
+    return f"{video_playlist_nb:03d}_{section_nb:02d}_{ts_type}.png"
+
+
+
+
+class _ScreenShotMaker:
+    ss_made_paths: list[Path]
+    
+    
+    def __init__(
+        self,
+        video_paths: list[Path],
+        ts_paths: list[Path],
+        output_ss_folder: Path,
+    ):
+        self.video_paths = video_paths
+        self.ts_paths = ts_paths
+        self.output_ss_folder = output_ss_folder
+    
+    
+    def _make_ss_images(self, overwrite_files:bool=False):
+        self.ss_made_paths = []
+        
+        for video_path, ts_path in zip(self.video_paths, self.ts_paths):
+            cap = cv2.VideoCapture(video_path)
+            ts_df = pd.read_csv(ts_path, index_col="section")
+            
+            video_name = video_path.stem
+            video_playlist_nb = int(video_name[0:3])
+            
+            video_ss_folder = self.output_ss_folder / video_name
+            video_ss_folder.mkdir(parents=True, exist_ok=True)
+            
+            for section_nb, row in ts_df.iterrows():
+                assert isinstance(section_nb, int)
+                for ts_type in ("question", "answer"):
+                    img_path = video_ss_folder / _ss_name(video_playlist_nb, section_nb, ts_type)
+                    if not overwrite_files and img_path.exists():
+                        self.ss_made_paths.append(img_path)
+                        continue
+                    
+                    ts_s:float = row[ts_type]
+                    ts_ms = ts_s * 1000
+                    
+                    cap.set(cv2.CAP_PROP_POS_MSEC, ts_ms)
+                    _, frame = cap.read()
+                    
+                    img_array = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+                    img = Image.fromarray(img_array)
+                    
+                    
+                    img.save(img_path)
+                    
+                    self.ss_made_paths.append(img_path)
+
+    
+    def make_screenshots_in_the_background(self):
+        threading.Thread(target=(self._make_ss_images)).start()
+
+
+
+
+class _ScreenShotIterator:
     
     video_paths: list[Path]
     ts_paths: list[Path]
 
     current_video_nb: int
     current_video_path: Path
-    current_cap: cv2.VideoCapture
     current_ts_path: Path
     current_ts_df: pd.DataFrame
     
     current_section_nb: int
+    
+    ss_maker: _ScreenShotMaker
 
     
     
     def _set_current_video(self, video_nb:int):
         self.current_video_nb = video_nb
         self.current_video_path = self.video_paths[video_nb]
-        self.current_cap = cv2.VideoCapture(self.current_video_path)
         self.current_ts_path = self.ts_paths[self.current_video_nb]
         self.current_ts_df = pd.read_csv(self.current_ts_path, index_col="section")
 
@@ -44,29 +109,43 @@ class ScreenShotIterator:
         self._set_current_section(0)
                 
     
-    def __init__(self, video_paths: list[Path], ts_paths: list[Path]) -> None:
+    def __init__(
+        self,
+        video_paths: list[Path],
+        ts_paths: list[Path],
+        ss_folder: Path,
+        ss_maker: _ScreenShotMaker,
+    ):
         self.video_paths = video_paths
         self.ts_paths = ts_paths
+        self.ss_folder = ss_folder
+        self.ss_maker = ss_maker
         
         self.reset_iteration()
+    
+    
+    def wait_screenshot_making(self, ss_path:Path, timeout:float=10):
+        start_time = time.time()
+        while not ss_path in self.ss_maker.ss_made_paths:
+            elapsed_time = time.time() - start_time
+            if elapsed_time >= timeout:
+                raise Exception("Timeout reached. Screenshot still doesn't exist.")
 
-
-    @property
-    def current_ts_question_ms(self):
-        ts_question_s:float = self.current_ts_df.loc[self.current_section_nb, "question"] #type:ignore
-        ts_question_ms = ts_question_s * 1000
-        return ts_question_ms
+            time.sleep(0.5)
     
 
     @property
     def current_screenshot(self) -> Image.Image:
-        self.current_cap.set(cv2.CAP_PROP_POS_MSEC, self.current_ts_question_ms)
-        _, frame = self.current_cap.read()
+        video_name = self.current_video_path.stem
+        video_playlist_nb = int(video_name[0:3])
         
-        img_array = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
-        img = Image.fromarray(img_array)
+        video_ss_folder = self.ss_folder / video_name
+        ss_path = video_ss_folder / _ss_name(video_playlist_nb, self.current_section_nb, "question")
+        self.wait_screenshot_making(ss_path)
         
+        img = Image.open(ss_path)
         return img
+
 
     # region "is_last"/"is_first"
     @property
@@ -146,12 +225,15 @@ class _OrgTypeRecorderWindow(tk.Tk):
     ts_paths: list[Path]
     output_csv_path: Path
 
-    ss_iter: ScreenShotIterator
+    ss_iter: _ScreenShotIterator
     org_types: list[dict]
     
     image_label: tk.Label
     btn_type1: ttk.Button
     btn_type2: ttk.Button
+    
+    ss_maker: _ScreenShotMaker
+
     
     
     def report_callback_exception(self, exc, val, tb): # pyright: ignore[reportIncompatibleMethodOverride]
@@ -249,6 +331,7 @@ class _OrgTypeRecorderWindow(tk.Tk):
         
         video_paths: list[Path],
         ts_paths: list[Path],
+        output_ss_folder: Path,
         output_csv_path: Path,
                 
         screenName: str | None = None,
@@ -262,10 +345,13 @@ class _OrgTypeRecorderWindow(tk.Tk):
 
         self.video_paths = video_paths
         self.ts_paths = ts_paths
+        self.output_ss_folder = output_ss_folder
         self.output_csv_path = output_csv_path
         
-        self.ss_iter = ScreenShotIterator(video_paths, ts_paths)
+        self.ss_maker = _ScreenShotMaker(video_paths, ts_paths, output_ss_folder)
+        self.ss_iter = _ScreenShotIterator(video_paths, ts_paths, output_ss_folder, self.ss_maker)
         self.org_types = []
+        self.ss_made_paths = []
         
         self._create_window()
         
@@ -302,9 +388,11 @@ class _OrgTypeRecorderWindow(tk.Tk):
                 
         self.unbind_all("<Key>")
         self.bind("<Key>", on_key_press)
-    
+
     
     def start_recording_session(self):
+        self.ss_maker.make_screenshots_in_the_background()
+    
         self.org_types = []
         
         self._show_screenshot(self.ss_iter.current_screenshot)
@@ -316,9 +404,16 @@ class _OrgTypeRecorderWindow(tk.Tk):
 
 class OrgTypeRecorder:
     
-    def __init__(self, videos_folder:Path, timestamps_folder:Path, output_csv_path:Path) -> None:
+    def __init__(
+        self,
+        videos_folder:Path,
+        timestamps_folder:Path,
+        output_ss_folder:Path,
+        output_csv_path:Path,
+    ):
         self.videos_folder = videos_folder
         self.timestamps_folder = timestamps_folder
+        self.output_ss_folder = output_ss_folder
         self.output_csv_path = output_csv_path
 
     
@@ -342,7 +437,12 @@ class OrgTypeRecorder:
                 
         selected_videos_ts_paths = [self.timestamps_folder / f"{video_path.stem}.csv" for video_path in selected_video_paths]        
         
-        recorder_window = _OrgTypeRecorderWindow(selected_video_paths, selected_videos_ts_paths, self.output_csv_path)
+        recorder_window = _OrgTypeRecorderWindow(
+            selected_video_paths,
+            selected_videos_ts_paths,
+            self.output_ss_folder,
+            self.output_csv_path,
+        )
         recorder_window.start_recording_session()
         recorder_window.mainloop()
         

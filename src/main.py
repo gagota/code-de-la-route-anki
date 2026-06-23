@@ -16,9 +16,10 @@ def record_timestamps(videos_folder:Path, timestamps_folder:Path):
     ts_maker.record_ts_for_all_videos()
 
 
-def record_org_types(videos_folder:Path, timestamps_folder:Path, org_types_path:Path):
-    recorder = OrgTypeRecorder(videos_folder, timestamps_folder, org_types_path)
+def record_org_types(videos_folder:Path, timestamps_folder:Path, ss_folder:Path, org_types_path:Path):
+    recorder = OrgTypeRecorder(videos_folder, timestamps_folder, ss_folder, org_types_path)
     recorder.record_org_type_for_all_videos()
+    
 #endregion
 
 def do_all_steps():
@@ -28,10 +29,13 @@ def do_all_steps():
     timestamps_folder = configs_folder / "timestamps"
     org_types_path = configs_folder / "org_types.csv"
     
+    ss_folder = Path("assets", "images", "video_screenshots")
+    
+    
     
     download_videos(videos_folder)
     record_timestamps(videos_folder, timestamps_folder)
-    record_org_types(videos_folder, timestamps_folder, org_types_path)
+    record_org_types(videos_folder, timestamps_folder, ss_folder, org_types_path)
 
 
 if __name__ == "__main__":

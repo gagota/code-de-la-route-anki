@@ -1,5 +1,7 @@
 import tkinter as tk
 from tkinter import ttk
+from pathlib import Path
+import time
 
 
 
@@ -94,6 +96,17 @@ def popup_choice(msg:str, option_dict:dict[str,int]) -> int:
     return choice_id.get()
 
 
+def wait_for_path_exist(path:str|Path, timeout:int=10):
+    if isinstance(path, str):
+        path = Path(path)
+    
+    start_time = time.time()
+    while not path.exists():
+        elapsed_time = time.time() - start_time
+        if elapsed_time >= timeout:
+            raise Exception("Timeout reached. File still doesn't exist.")
+        
+        time.sleep(0.5)
 
 
 if __name__ == "__main__":
