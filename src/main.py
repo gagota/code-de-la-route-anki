@@ -2,6 +2,7 @@ from pathlib import Path
 
 from playlist_downloader import PlaylistDowloader
 from video_timestamps_recorder import VideoTimestampsRecorder
+from parts_org_type_recorder import OrgTypeRecorder
 
 
 #region Steps
@@ -10,18 +11,27 @@ def download_videos(videos_folder:Path):
     PlaylistDowloader(playlist_url, videos_folder).download()
     
     
-def make_timestamps(videos_folder:Path):
-    timestamps_folder = Path("configs", "timestamps")
+def record_timestamps(videos_folder:Path, timestamps_folder:Path):
     ts_maker = VideoTimestampsRecorder(videos_folder, timestamps_folder)
     ts_maker.record_ts_for_all_videos()
 
+
+def record_org_types(videos_folder:Path, timestamps_folder:Path, org_types_path:Path):
+    recorder = OrgTypeRecorder(videos_folder, timestamps_folder, org_types_path)
+    recorder.record_org_type_for_all_videos()
 #endregion
 
 def do_all_steps():
+    configs_folder = Path("configs")
+    
     videos_folder = Path("assets", "videos")
+    timestamps_folder = configs_folder / "timestamps"
+    org_types_path = configs_folder / "org_types.csv"
+    
     
     download_videos(videos_folder)
-    make_timestamps(videos_folder)
+    record_timestamps(videos_folder, timestamps_folder)
+    record_org_types(videos_folder, timestamps_folder, org_types_path)
 
 
 if __name__ == "__main__":
