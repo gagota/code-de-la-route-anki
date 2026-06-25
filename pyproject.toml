@@ -24,6 +24,7 @@ yt-dlp = "^2026.6.9"
 python-vlc = "^3.0.21203"
 keyboard = "^0.13.5"
 ffmpeg-python = "^0.2.0"
+pydantic = "^2.13.4"
 
 [tool.poetry.group.dev.dependencies]
 ipykernel = "^6.29.5"
