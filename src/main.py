@@ -22,8 +22,24 @@ def record_org_types(videos_folder:Path, timestamps_folder:Path, ss_folder:Path,
     recorder.record_org_type_for_all_videos()
     
     
-def create_anki_data(videos_folder:Path, timestamps_folder:Path, ss_folder:Path, org_types_path:Path, parts_boxes_path:Path):
-    creator = AnkiDataCreator(videos_folder, timestamps_folder, ss_folder, org_types_path, parts_boxes_path)
+def create_anki_data(
+    videos_folder:Path,
+    timestamps_folder:Path,
+    ss_folder:Path,
+    org_types_path:Path,
+    parts_boxes_path:Path,
+    anki_media_folder:Path,
+    deck_data_path:Path,
+):
+    creator = AnkiDataCreator(
+        videos_folder,
+        timestamps_folder,
+        ss_folder,
+        org_types_path,
+        parts_boxes_path,
+        anki_media_folder,
+        deck_data_path,
+    )
     creator.create_anki_data()
 #endregion
 
@@ -38,11 +54,23 @@ def do_all_steps():
     
     parts_boxes_path = configs_folder / "parts_boxes.json"
     
+    anki_media_folder = Path.home() / "AppData" / "Roaming" / "Anki2" / "User 1" / "collection.media"
+    
+    deck_data_path = Path("output", "deck_import_data.csv")
+
     
     download_videos(videos_folder)
     record_timestamps(videos_folder, timestamps_folder)
     record_org_types(videos_folder, timestamps_folder, ss_folder, org_types_path)
-    create_anki_data(videos_folder, timestamps_folder, ss_folder, org_types_path, parts_boxes_path)
+    create_anki_data(
+        videos_folder,
+        timestamps_folder,
+        ss_folder,
+        org_types_path,
+        parts_boxes_path,
+        anki_media_folder,
+        deck_data_path,
+    )
 
 
 if __name__ == "__main__":
