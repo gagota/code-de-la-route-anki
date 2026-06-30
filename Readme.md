@@ -28,4 +28,4 @@ On veut avoir dans la carte, l'image, et les questions, réarrangées de façon 
 - [ ] 9. Améliorer la précision des timestamps
 - [ ] 10. Rendre les cartes interactives ?
 - [x] 11. ~~Enregistrer les parties d'image et les audios dans un dossier de debug~~
-- [ ] 12. Inclure les cas où il reconnait "A ..." au lieu de "A. ..."
+- [x] 12. ~~Inclure les cas où il reconnait "A ..." au lieu de "A. ..."~~

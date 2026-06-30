@@ -372,7 +372,15 @@ class AnkiDataCreator:
     def _extract_texts(self):
         if self.debug:
             debug_ss_parts_folder = self.debug_folder / "images" / "ss_parts"
-            
+        
+        # Sometimes easyocr doesn't recognise the dot in "A. " or "B. "...
+        options_prefixes = {
+            "option_a": ["A. ", "A "],
+            "option_b": ["B. ", "B "],
+            "option_c": ["C. ", "C "],
+            "option_d": ["D. ", "D "],
+        }
+        
         for video_name, video_data in self.videos_data.items():
             for section_id, section_data in video_data.sections_data.items():
                 question_ss = Image.open(section_data.question_ss_path)
@@ -393,14 +401,13 @@ class AnkiDataCreator:
                     part_text = self.extract_text_from_part(part_im)
                     print(f"Text extracted: {section_data.question_ss_path.name}, {part_name}")
                     
-                    if part_name == "option_a" and part_text[:3] == "A. ":
-                        part_text = part_text[3:]
-                    elif part_name == "option_b" and part_text[:3] == "B. ":
-                        part_text = part_text[3:]
-                    elif part_name == "option_c" and part_text[:3] == "C. ":
-                        part_text = part_text[3:]
-                    elif part_name == "option_d" and part_text[:3] == "D. ":
-                        part_text = part_text[3:]
+                    # Remove "A. " or "B. "...
+                    if part_name in options_prefixes.keys():
+                        for prefix in options_prefixes[part_name]:
+                            if part_text.startswith(prefix):
+                                # remove prefix from text
+                                part_text = part_text[len(prefix):]
+                                break
                     
                     texts_dict[part_name] = part_text
                     
