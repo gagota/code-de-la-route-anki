@@ -6,6 +6,7 @@ import subprocess
 from PIL import Image
 import json
 import numpy as np
+import shutil
 
 print("importing easyocr...")
 import easyocr
@@ -228,6 +229,7 @@ class AnkiDataCreator:
     deck_data_path: Path
     videos_data: dict[str, _VideoData]
     ocr_reader: easyocr.Reader
+    debug: bool
     
 
     def __init__(
@@ -240,9 +242,18 @@ class AnkiDataCreator:
         
         anki_media_folder: Path,
         deck_data_path: Path,
+        debug: bool = False,
+        debug_folder: Path|None = None
     ):
         self.anki_media_folder = anki_media_folder
         self.deck_data_path = deck_data_path
+        self.debug = debug
+        
+        if debug_folder is None:
+            self.debug_folder = Path("debug", "anki_data_creator")
+        else:
+            self.debug_folder = debug_folder
+        self.debug_folder.mkdir(parents=True, exist_ok=True)
         
         self.videos_data = _VideoData.init_videos_data(
             videos_folder,
@@ -310,6 +321,10 @@ class AnkiDataCreator:
         
     #region Steps    
     def _extract_audios(self):
+        if self.debug:
+            debug_audios_folder = self.debug_folder / "audios"
+            debug_audios_folder.mkdir(parents=True, exist_ok=True)
+            
         for video_name, video_data in self.videos_data.items():
             for section_id, section_data in video_data.sections_data.items():
                 audio_file_name = f"{video_data.playlist_id:03d}_{section_id:02d}_explaination.mp3"
@@ -321,9 +336,18 @@ class AnkiDataCreator:
                 extract_audio_at(start, end, str(video_data.video_path), str(output_audio_path))
                 
                 section_data.output_data.audio_file_name = output_audio_path.name
+                
+                if self.debug:
+                    # Copy audio in debug folder
+                    debug_audio_file_path: Path = debug_audios_folder / output_audio_path.name                      # type: ignore
+                    shutil.copy2(output_audio_path, debug_audio_file_path)
     
     
     def _extract_pictures(self):
+        if self.debug:
+            debug_pictures_folder = self.debug_folder / "images" / "ss_parts" / "pictures"
+            debug_pictures_folder.mkdir(parents=True, exist_ok=True)
+
         for video_name, video_data in self.videos_data.items():
             for section_id, section_data in video_data.sections_data.items():
                 question_ss = Image.open(section_data.question_ss_path)
@@ -338,8 +362,17 @@ class AnkiDataCreator:
                 
                 section_data.output_data.pic_file_name = pic_file_name
                 
+                if self.debug:
+                    # copy picture in debug folder
+                    debug_file_path:Path = debug_pictures_folder / pic_file_name                                        # type: ignore
+                    shutil.copy2(pic_file_path, debug_file_path)
+
+                
                 
     def _extract_texts(self):
+        if self.debug:
+            debug_ss_parts_folder = self.debug_folder / "images" / "ss_parts"
+            
         for video_name, video_data in self.videos_data.items():
             for section_id, section_data in video_data.sections_data.items():
                 question_ss = Image.open(section_data.question_ss_path)
@@ -371,11 +404,23 @@ class AnkiDataCreator:
                     
                     texts_dict[part_name] = part_text
                     
+                    if self.debug:
+                        # save part image in debug folder
+                        debug_file_name = f"{video_data.playlist_id:03d}_{section_id:02d}_{part_name}.png"
+                        debug_part_folder: Path = debug_ss_parts_folder / part_name                                     #type: ignore
+                        debug_part_folder.mkdir(parents=True, exist_ok=True)
+                        
+                        debug_file_path: Path = debug_part_folder / debug_file_name                                     # type: ignore
+                        part_im.save(debug_file_path)
+
                     
                 section_data.output_data.texts = _Texts.model_validate(texts_dict)
                     
     
     def _guess_good_answers(self):
+        if self.debug:
+            debug_answers_folder = self.debug_folder / "images" / "answers"
+        
         for video_name, video_data in self.videos_data.items():
             for section_id, section_data in video_data.sections_data.items():
                 answer_ss = Image.open(section_data.answer_ss_path)
@@ -395,6 +440,14 @@ class AnkiDataCreator:
                     is_option_good = self.is_color_present_enough(option_im, self.green)
                     
                     options_good_dict[option_name] = is_option_good
+                    
+                    if self.debug:
+                        debug_option_folder: Path = debug_answers_folder / option_name                                  #type: ignore
+                        debug_option_folder.mkdir(parents=True, exist_ok=True)
+                        
+                        debug_file_name = f"{video_data.playlist_id:03d}_{section_id:02d}_{option_name.replace("option", "answer")}.png"
+                        debug_file_path: Path = debug_option_folder / debug_file_name
+                        option_im.save(debug_file_path)
                     
                 section_data.output_data.answers = _Answers.model_validate(options_good_dict)
                     

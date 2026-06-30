@@ -30,6 +30,7 @@ def create_anki_data(
     parts_boxes_path:Path,
     anki_media_folder:Path,
     deck_data_path:Path,
+    debug: bool = False,
 ):
     creator = AnkiDataCreator(
         videos_folder,
@@ -39,11 +40,12 @@ def create_anki_data(
         parts_boxes_path,
         anki_media_folder,
         deck_data_path,
+        debug=debug
     )
     creator.create_anki_data()
 #endregion
 
-def do_all_steps():
+def do_all_steps(debug: bool = False):
     configs_folder = Path("configs")
     
     videos_folder = Path("assets", "videos")
@@ -70,9 +72,10 @@ def do_all_steps():
         parts_boxes_path,
         anki_media_folder,
         deck_data_path,
+        debug=debug,
     )
 
 
 if __name__ == "__main__":
-    do_all_steps()
+    do_all_steps(debug = True)
     
