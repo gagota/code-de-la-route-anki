@@ -475,6 +475,8 @@ class AnkiDataCreator:
             for section_id, section_data in video_data.sections_data.items():
                 card_fields = {}
                 
+                card_fields["card_id"] = f"{video_data.playlist_id:03d}_{section_id:02d}"
+                
                 card_fields["picture"] = f"<img src=\"{section_data.output_data.pic_file_name}\">"
                 card_fields["audio"] = f"[sound:{section_data.output_data.audio_file_name}]"
 
@@ -492,12 +494,13 @@ class AnkiDataCreator:
         output_df = pd.DataFrame(
             flat_data,
             columns = [
+                "card_id",
                 "question",
                 "sub_question_1", "option_a", "option_b",
                 "sub_question_2", "option_c", "option_d",
                 "picture",
                 "audio",
-                "a_correct", "b_correct", "c_correct", "d_correct"
+                "a_correct", "b_correct", "c_correct", "d_correct",
             ]
         )
         
