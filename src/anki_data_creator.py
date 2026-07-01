@@ -223,7 +223,12 @@ class _VideoData(BaseModel):
 
 
 class AnkiDataCreator:
-    green = (0, 171, 148) #00ab93
+    # Different greens are used for different videos
+    greens = [
+        (0, 171, 148), #00ab93
+        (17, 233, 135), #11e987
+        (21, 214, 149), #15d695
+    ]
     
     anki_media_folder:Path
     deck_data_path: Path
@@ -282,7 +287,7 @@ class AnkiDataCreator:
     def is_color_present_enough(
         image: Image.Image,
         color: tuple[int, int, int],
-        max_color_diff_pc:float = 0.05,
+        max_color_diff_pc:float = 0.10,
         min_px_green_pc: float = 0.10
     ) -> bool:
         """
@@ -444,7 +449,11 @@ class AnkiDataCreator:
                     option_im = self.extract_part(box, answer_ss)
                     
                     # If the image contains enough green, it's the right answer
-                    is_option_good = self.is_color_present_enough(option_im, self.green)
+                    is_option_good = False
+                    for green in self.greens:
+                        if self.is_color_present_enough(option_im, green):
+                            is_option_good = True
+                            break
                     
                     options_good_dict[option_name] = is_option_good
                     

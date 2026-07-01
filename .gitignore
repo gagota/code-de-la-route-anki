@@ -5,3 +5,4 @@ assets/*
 /debug
 
 __pycache__
+output/deck_import_data.csv
