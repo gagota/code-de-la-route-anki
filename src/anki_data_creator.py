@@ -51,6 +51,7 @@ class _PartsBoxes(BaseModel):
     model_config = ConfigDict(frozen=True)
 
     picture: _PartBox
+    
     question: _PartBox
     sub_question_1: _PartBox|None = None
     option_a: _PartBox
@@ -58,6 +59,11 @@ class _PartsBoxes(BaseModel):
     sub_question_2: _PartBox|None = None
     option_c: _PartBox
     option_d: _PartBox
+    
+    answer_a: _PartBox
+    answer_b: _PartBox
+    answer_c: _PartBox
+    answer_d: _PartBox
 
 
 class _Texts(BaseModel):
@@ -71,10 +77,10 @@ class _Texts(BaseModel):
 
 
 class _Answers(BaseModel):
-    option_a: bool|None = None 
-    option_b: bool|None = None 
-    option_c: bool|None = None 
-    option_d: bool|None = None
+    answer_a: bool|None = None 
+    answer_b: bool|None = None 
+    answer_c: bool|None = None 
+    answer_d: bool|None = None
 
 
 class _OutputData(BaseModel):
@@ -377,21 +383,24 @@ class AnkiDataCreator:
     def _extract_texts(self):
         if self.debug:
             debug_ss_parts_folder = self.debug_folder / "images" / "ss_parts"
-        
-        # Sometimes easyocr doesn't recognise the dot in "A. " or "B. "...
-        options_prefixes = {
-            "option_a": ["A. ", "A "],
-            "option_b": ["B. ", "B "],
-            "option_c": ["C. ", "C "],
-            "option_d": ["D. ", "D "],
-        }
-        
+            
+        parts_with_text = (
+            "question",
+            "sub_question_1",
+            "option_a",
+            "option_b",
+            "sub_question_2",
+            "option_c",
+            "option_d",
+        )
+            
         for video_name, video_data in self.videos_data.items():
             for section_id, section_data in video_data.sections_data.items():
                 question_ss = Image.open(section_data.question_ss_path)
-                                
+
                 texts_dict: dict[str, str] = {}
-                for part_name, box in section_data.parts_boxes:
+                text_boxes = {part_name: box for part_name, box in section_data.parts_boxes if part_name in parts_with_text}
+                for part_name, box in text_boxes.items():
                     if box is None:
                         # sub_question_1 or sub_question_2
                         continue
@@ -405,15 +414,7 @@ class AnkiDataCreator:
                     part_im = self.extract_part(box, question_ss)
                     part_text = self.extract_text_from_part(part_im)
                     print(f"Text extracted: {section_data.question_ss_path.name}, {part_name}")
-                    
-                    # Remove "A. " or "B. "...
-                    if part_name in options_prefixes.keys():
-                        for prefix in options_prefixes[part_name]:
-                            if part_text.startswith(prefix):
-                                # remove prefix from text
-                                part_text = part_text[len(prefix):]
-                                break
-                    
+                                        
                     texts_dict[part_name] = part_text
                     
                     if self.debug:
@@ -433,17 +434,19 @@ class AnkiDataCreator:
         if self.debug:
             debug_answers_folder = self.debug_folder / "images" / "answers"
         
+        answer_parts = ("answer_a, answer_b, answer_c, answer_d")
+        
         for video_name, video_data in self.videos_data.items():
             for section_id, section_data in video_data.sections_data.items():
                 answer_ss = Image.open(section_data.answer_ss_path)
 
-                options_boxes = {
+                answers_boxes = {
                     part_name: box
                     for part_name, box in section_data.parts_boxes
-                    if part_name in ("option_a, option_b, option_c, option_d")
+                    if part_name in answer_parts
                 }
                 options_good_dict: dict[str, bool] = {}
-                for option_name, box in options_boxes.items():
+                for option_name, box in answers_boxes.items():
                     assert type(box) is _PartBox
                     
                     option_im = self.extract_part(box, answer_ss)
@@ -461,7 +464,7 @@ class AnkiDataCreator:
                         debug_option_folder: Path = debug_answers_folder / option_name                                  #type: ignore
                         debug_option_folder.mkdir(parents=True, exist_ok=True)
                         
-                        debug_file_name = f"{video_data.playlist_id:03d}_{section_id:02d}_{option_name.replace("option", "answer")}.png"
+                        debug_file_name = f"{video_data.playlist_id:03d}_{section_id:02d}_{option_name}.png"
                         debug_file_path: Path = debug_option_folder / debug_file_name
                         option_im.save(debug_file_path)
                     

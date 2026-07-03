@@ -29,3 +29,4 @@ On veut avoir dans la carte, l'image, et les questions, réarrangées de façon 
 - [ ] 10. Rendre les cartes interactives ?
 - [x] 11. ~~Enregistrer les parties d'image et les audios dans un dossier de debug~~
 - [x] 12. ~~Inclure les cas où il reconnait "A ..." au lieu de "A. ..."~~
+- [x] 13. ~~Couper les images des options pour pas avoir le "A."~~

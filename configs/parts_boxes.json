@@ -14,23 +14,47 @@
       },
       "option_a": {
          "top": 780,
-         "left": 30,
+         "left": 96,
          "bottom": 900,
          "right": 960
       },
       "option_b": {
          "top": 780,
-         "left": 960,
+         "left": 1026,
          "bottom": 900,
          "right": 1890
       },
       "option_c": {
          "top": 900,
-         "left": 30,
+         "left": 96,
          "bottom": 1020,
          "right": 960
       },
       "option_d": {
+         "top": 900,
+         "left": 1026,
+         "bottom": 1020,
+         "right": 1890
+      },
+      "answer_a": {
+         "top": 780,
+         "left": 30,
+         "bottom": 900,
+         "right": 960
+      },
+      "answer_b": {
+         "top": 780,
+         "left": 960,
+         "bottom": 900,
+         "right": 1890
+      },
+      "answer_c": {
+         "top": 900,
+         "left": 30,
+         "bottom": 1020,
+         "right": 960
+      },
+      "answer_d": {
          "top": 900,
          "left": 960,
          "bottom": 1020,
@@ -58,13 +82,13 @@
       },
       "option_a": {
          "top": 800,
-         "left": 30,
+         "left": 96,
          "bottom": 900,
          "right": 960
       },
       "option_b": {
          "top": 800,
-         "left": 960,
+         "left": 1026,
          "bottom": 900,
          "right": 1890
       },
@@ -76,11 +100,35 @@
       },
       "option_c": {
          "top": 955,
-         "left": 30,
+         "left": 96,
          "bottom": 1070,
          "right": 960
       },
       "option_d": {
+         "top": 955,
+         "left": 1026,
+         "bottom": 1070,
+         "right": 1890
+      },
+      "answer_a": {
+         "top": 800,
+         "left": 30,
+         "bottom": 900,
+         "right": 960
+      },
+      "answer_b": {
+         "top": 800,
+         "left": 960,
+         "bottom": 900,
+         "right": 1890
+      },
+      "answer_c": {
+         "top": 955,
+         "left": 30,
+         "bottom": 1070,
+         "right": 960
+      },
+      "answer_d": {
          "top": 955,
          "left": 960,
          "bottom": 1070,
