@@ -107,9 +107,3 @@ def wait_for_path_exist(path:str|Path, timeout:int=10):
             raise Exception("Timeout reached. File still doesn't exist.")
         
         time.sleep(0.5)
-
-
-if __name__ == "__main__":
-    from tkinter import messagebox
-    print(popup_choice("Le message là", {"option 1 ui": 0, "option... euh... 2": 256}))
-    # print(messagebox.askquestion("le titre", "le message"))

@@ -236,7 +236,7 @@ class _OrgTypeRecorderWindow(tk.Tk):
 
     
     
-    def report_callback_exception(self, exc, val, tb): # pyright: ignore[reportIncompatibleMethodOverride]
+    def report_callback_exception(self, exc, val, tb):          # pyright: ignore[reportIncompatibleMethodOverride]
         # Override
         raise val
 
@@ -246,7 +246,7 @@ class _OrgTypeRecorderWindow(tk.Tk):
 
         tk_img = ImageTk.PhotoImage(screenshot)
         self.image_label.config(image=tk_img)
-        self.image_label.image = tk_img #type: ignore
+        self.image_label.image = tk_img                         #type: ignore
 
 
     def _save_org_types(self):
@@ -302,13 +302,13 @@ class _OrgTypeRecorderWindow(tk.Tk):
         button_frame.pack(pady=10)
 
         self.btn_type1 = ttk.Button(
-            button_frame, text="Sans sous-questions",
+            button_frame, text="Without sub questions",
             state="disabled"
         )
         self.btn_type1.pack(side="left", padx=10)
 
         self.btn_type2 = ttk.Button(
-            button_frame, text="Avec sous-questions",
+            button_frame, text="With sub questions",
             state="disabled"
         )
         self.btn_type2.pack(side="left", padx=10)
@@ -445,5 +445,3 @@ class OrgTypeRecorder:
         )
         recorder_window.start_recording_session()
         recorder_window.mainloop()
-        
-        #TODO: save records

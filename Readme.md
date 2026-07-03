@@ -1,32 +1,38 @@
 # Description
 
-Le but du projet est de créer des cartes anki par batch à partir de screenshots de questions de code de la route.
+This project automates the creation of anki cards as much as it is possible, from youtube videos.
 
-On veut avoir dans la carte, l'image, et les questions, réarrangées de façon à être lisible sur téléphone.
+Those youtube videos are driving theory test questions, and the anki cards are html pages, formatted to be well readable on phones.
 
+The program extracts needed images, sounds and texts from each video. Each data is then given in batch to anki, and anki creates cards from them.
+
+Some informations are too complicated to automate, such as the exact moments in the video to where we want to extract each information, so helpers have been built to ease user work.
 
 
 # Roadmap
-- [x] 1. ~~Tester les briques essentielles :~~
-  - [x] ~~Extraction zones importantes image~~
-  - [x] ~~Lecture automatique du texte dans une zone~~
-  - [x] ~~Associer facilement chaque image à un type d'agencement des éléments~~
-  - [x] ~~Créer des cartes anki par batch avec python~~
-- [x] 2. ~~Implémenter une première version du workflow avec :~~
-  - [x] ~~Extraction des illustrations~~
-  - [x] ~~Selection assistée du type d'agencement des éléments de l'image~~
-  - [x] ~~Extraction du texte (questions et réponses)~~
-  - [x] ~~Reconnaissance automatique des bonnes réponses~~
-  - [x] ~~Création du csv à importer dans anki~~
-  - [x] ~~Enregistrement des illustrations dans le dossier media de anki~~
-- [x] 3. ~~Créer un style agréables visuellement pour les cartes~~
-- [x] 4. ~~Extraire explications audio des réponses des vidéos~~
-- [x] 5. ~~Intégrer toutes les vidéos de la chaine youtube code en poche~~
-- [x] 6. ~~Nettoyer le code, bien séparer en classes, et supprimer les notebooks~~
-- [ ] 7. Réécrire tous les textes en anglais
-- [x] 8. ~~Améliorer la construction des timestamps en mettant toute l'interaction dans tkinter~~
-- [ ] 9. Améliorer la précision des timestamps
-- [ ] 10. Rendre les cartes interactives ?
-- [x] 11. ~~Enregistrer les parties d'image et les audios dans un dossier de debug~~
-- [x] 12. ~~Inclure les cas où il reconnait "A ..." au lieu de "A. ..."~~
-- [x] 13. ~~Couper les images des options pour pas avoir le "A."~~
+- [x] 1. ~~Test program bricks :~~
+  - [x] ~~Extract useful image parts from full screenshots~~
+  - [x] ~~OCR (text recognition in image)~~
+  - [x] ~~Help associate each screenshot to an arrangement type~~
+  - [x] ~~Create anki import data with python~~
+- [x] 2. ~~Make a first working workflow :~~
+  - [x] ~~Pictures extractions~~
+  - [x] ~~Arrangement type selection helper~~
+  - [x] ~~OCR (question and options)~~
+  - [x] ~~Good answers recognition~~
+  - [x] ~~Anki data generation~~
+  - [x] ~~Save pictures in anki data folder~~
+- [x] 3. ~~Improve cards style (with CSS)~~
+- [x] 4. ~~Extract audio explainations~~
+- [x] 5. ~~Iterate workflow on all youtube videos of the playlist~~
+- [x] 6. ~~Refactor and clean code~~
+- [x] 7. ~~Rewrite all texts in code in english~~
+- [x] 8. ~~Improve timestamps recording with better interaction in tkinter~~
+- [ ] 9. Improve timestamps accuracy (`vlc.MediaPlayer.get_time()` is only accurate to about 0.5s)
+- [ ] 10. Make anki cards interactive ?
+- [x] 11. ~~Save temporary images and audios in debug folder, to check if it's working properly~~
+- [x] 12. ~~Cut option images so that they don't include "A ." or "B. "...~~
+
+
+# Bonus
+- [ ] 1. Create a python package that facilitate infos extraction from youtube videos

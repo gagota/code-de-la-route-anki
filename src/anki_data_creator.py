@@ -1,7 +1,7 @@
 from pathlib import Path
 import pandas as pd
-from pydantic import BaseModel, Field, AliasChoices, ConfigDict
-from typing import Self, Annotated
+from pydantic import BaseModel, ConfigDict
+from typing import Self
 import subprocess
 from PIL import Image
 import json
@@ -131,7 +131,7 @@ class _SectionData(BaseModel):
         
         # Separate data by video section
         for section_id, ts_series in video_ts_df.iterrows():
-            section_id = int(section_id) #type: ignore
+            section_id = int(section_id)                                                            #type: ignore
             
             # Filter section without org type or screenshot
             if section_id not in video_org_types_df.index:
@@ -141,10 +141,10 @@ class _SectionData(BaseModel):
             if section_id not in answers_ss_path.keys():
                 continue
             
-            section_org_type:str = video_org_types_df.loc[section_id, "org_type"] #type: ignore
+            section_org_type:str = video_org_types_df.loc[section_id, "org_type"]                   #type: ignore
             
             section_data = cls(
-                timestamps=_SectionTimestamps(**ts_series.to_dict()), #type: ignore
+                timestamps=_SectionTimestamps(**ts_series.to_dict()),                               #type: ignore
                 parts_boxes=parts_boxes_types[section_org_type],
                 question_ss_path=questions_ss_path[section_id],
                 answer_ss_path=answers_ss_path[section_id],
@@ -203,7 +203,7 @@ class _VideoData(BaseModel):
             # Read input files
             video_ts_path = ts_paths[video_name]
             
-            video_org_types_df:pd.DataFrame = org_types_df.loc[video_name, :] #type: ignore
+            video_org_types_df:pd.DataFrame = org_types_df.loc[video_name, :]                       #type: ignore
         
             video_ss_folder = ss_videos_folders[video_name]
             
@@ -285,7 +285,7 @@ class AnkiDataCreator:
     
     def extract_text_from_part(self, part_im: Image.Image) -> str:
         part_im_array = np.array(part_im)
-        part_text = " ".join(self.ocr_reader.readtext(part_im_array, detail=0, paragraph=True)) # type: ignore
+        part_text = " ".join(self.ocr_reader.readtext(part_im_array, detail=0, paragraph=True))     # type: ignore
         return part_text
     
     
@@ -313,7 +313,7 @@ class AnkiDataCreator:
         color_np = np.array(color)
         im_array = np.array(image)
         
-        diff_image = im_array - color_np #(500, 500, 3) - (3), numpy broadcasts the vector to (500, 500, 3) automatically
+        diff_image = im_array - color_np #(500, 500, 3) - (3), numpy broadcasts the vector of size (3) to (500, 500, 3) automatically
         diff_matrix: np.ndarray = np.linalg.norm(diff_image, axis=2) #(500, 500) #Perfoms a norm on each 3-vector of the (500, 500) matrix
         
         # Max distance is when the difference between colors is (+-255, +-255, +-255)
@@ -350,7 +350,7 @@ class AnkiDataCreator:
                 
                 if self.debug:
                     # Copy audio in debug folder
-                    debug_audio_file_path: Path = debug_audios_folder / output_audio_path.name                      # type: ignore
+                    debug_audio_file_path: Path = debug_audios_folder / output_audio_path.name      # type: ignore
                     shutil.copy2(output_audio_path, debug_audio_file_path)
     
     
@@ -375,7 +375,7 @@ class AnkiDataCreator:
                 
                 if self.debug:
                     # copy picture in debug folder
-                    debug_file_path:Path = debug_pictures_folder / pic_file_name                                        # type: ignore
+                    debug_file_path:Path = debug_pictures_folder / pic_file_name                    # type: ignore
                     shutil.copy2(pic_file_path, debug_file_path)
 
                 
@@ -420,10 +420,10 @@ class AnkiDataCreator:
                     if self.debug:
                         # save part image in debug folder
                         debug_file_name = f"{video_data.playlist_id:03d}_{section_id:02d}_{part_name}.png"
-                        debug_part_folder: Path = debug_ss_parts_folder / part_name                                     #type: ignore
+                        debug_part_folder: Path = debug_ss_parts_folder / part_name                                 #type: ignore
                         debug_part_folder.mkdir(parents=True, exist_ok=True)
                         
-                        debug_file_path: Path = debug_part_folder / debug_file_name                                     # type: ignore
+                        debug_file_path: Path = debug_part_folder / debug_file_name                                 #type: ignore
                         part_im.save(debug_file_path)
 
                     
@@ -461,7 +461,7 @@ class AnkiDataCreator:
                     options_good_dict[option_name] = is_option_good
                     
                     if self.debug:
-                        debug_option_folder: Path = debug_answers_folder / option_name                                  #type: ignore
+                        debug_option_folder: Path = debug_answers_folder / option_name                              #type: ignore
                         debug_option_folder.mkdir(parents=True, exist_ok=True)
                         
                         debug_file_name = f"{video_data.playlist_id:03d}_{section_id:02d}_{option_name}.png"
@@ -478,7 +478,7 @@ class AnkiDataCreator:
             for section_id, section_data in video_data.sections_data.items():
                 card_fields = {}
                 
-                card_fields["card_id"] = f"{video_data.playlist_id:03d}_{section_id:02d}"
+                card_fields["card_id"] = f"{video_data.playlist_id:03d}_{section_id:02d}"       #TODO: make the full section id in the __init__
                 
                 card_fields["picture"] = f"<img src=\"{section_data.output_data.pic_file_name}\">"
                 card_fields["audio"] = f"[sound:{section_data.output_data.audio_file_name}]"

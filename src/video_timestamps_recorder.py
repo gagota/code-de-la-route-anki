@@ -44,7 +44,7 @@ class _TsRecorderWindow(tk.Tk):
     _ts_output_path: Path
         
     
-    def report_callback_exception(self, exc, val, tb): # pyright: ignore[reportIncompatibleMethodOverride]
+    def report_callback_exception(self, exc, val, tb):                          # pyright: ignore[reportIncompatibleMethodOverride]
         # Override
         raise val
     
@@ -155,13 +155,12 @@ class _TsRecorderWindow(tk.Tk):
 
     def _start_recording_ts(self):
         # 2. Bind keyboard keys to controls
-        print("=== Contrôles ===")
-        print("  ESPACE        : pause / lecture")
-        print("  1 / 2 / 3 / 4 : enregistrer un timestamp")
-        print("  ← →           : reculer / avancer de 5 secondes")
-        print("  BACKSPACE     : supprimer le dernier timestamp enregistré")
-        print("  S             : sauvegarder et quitter")
-        print("  Q             : quitter sans sauvegarder")
+        print("=== Controls ===")
+        print("  ESPACE        : Pause / Play")
+        print("  1 / 2 / 3 / 4 : Record timestamp")
+        print("  ← →           : Go backward / Go forward de 2.5 seconds")
+        print("  BACKSPACE     : Delete last recorded timestamp")
+        print("  ESC           : Save and quit")
         
         assert(isinstance(self._player, vlc.MediaPlayer))
         self._player.play()
@@ -248,7 +247,7 @@ class _TsRecorderWindow(tk.Tk):
 
 
     def start_record_session(self, video_path:Path):
-        self._player = vlc.MediaPlayer(video_path) # type: ignore
+        self._player = vlc.MediaPlayer(video_path)                      # type: ignore
         assert(isinstance(self._player, vlc.MediaPlayer))
         
         # Attach player to tk window
